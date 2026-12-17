@@ -357,14 +357,14 @@ static std::string SdhApplyOnRenderThread(std::string_view command){
         if(!state.currentFeature || state.changeBackend.empty())
             return "ok=0\nerror=active_upscaler_context_unavailable\n";
     }
-    LFXMode latencyMode=LFXMode::Conservative;
+    LFX1Mode latencyMode=LFX1Mode::Conservative;
     if(SdhFlag(vals,"has_latencyflex_mode")) {
         auto raw=SdhFirst(vals,{"latencyflex_mode","lfx_mode","mode"});
         auto mode=SdhNormalize(raw);
-        if(mode=="0" || mode=="conservative") latencyMode=LFXMode::Conservative;
-        else if(mode=="1" || mode=="aggressive") latencyMode=LFXMode::Aggressive;
+        if(mode=="0" || mode=="conservative") latencyMode=LFX1Mode::Conservative;
+        else if(mode=="1" || mode=="aggressive") latencyMode=LFX1Mode::Aggressive;
         else if(mode=="2" || mode=="reflexids" || mode=="reflexid")
-            latencyMode=LFXMode::ReflexIDs;
+            latencyMode=LFX1Mode::ReflexIDs;
         else return "ok=0\nerror=invalid_latencyflex_mode\n";
     }
 
@@ -436,9 +436,9 @@ static std::string SdhApplyOnRenderThread(std::string_view command){
         state.fgSettingsChanged=true;
     }
     if(SdhFlag(vals,"has_latencyflex_mode")){
-        cfg->FN_LatencyFlexMode=latencyMode;
-        // Upstream 2026-10-24 LatencyFlex::lfx_sleep observes FN_LatencyFlexMode
-        // and resets its own state on mode change; the legacy State flag was removed.
+        cfg->FN_LatencyFlex1Mode=latencyMode;
+        // OptiScaler 2026-12-17: preserve the Live v2 LatencyFleX 1 mode ABI.
+        // This is the LFX1 configuration, not the selected low-latency output or LFX2.
     }
     if(SdhFlag(vals,"has_shader")){
         cfg->RcasEnabled=shaderOn;
@@ -580,7 +580,7 @@ static void SdhLiveRenderTick(uint32_t source){
                 snapshot+="active_fsr4_preset="+(current.currentFsr4Preset.has_value() ?
                     std::to_string(current.currentFsr4Preset.value()):std::string("unknown"))+"\n";
             }
-            snapshot+="latencyflex_mode="+std::to_string(static_cast<int>(cfg->FN_LatencyFlexMode.value_or_default()))+"\n";
+            snapshot+="latencyflex_mode="+std::to_string(static_cast<int>(cfg->FN_LatencyFlex1Mode.value_or_default()))+"\n";
             snapshot+="shader="+std::string(cfg->RcasEnabled.value_or_default() ?
                 (cfg->SharpnessShader.value_or_default()==SharpenShader::RCAS?"rcas":
                  cfg->SharpnessShader.value_or_default()==SharpenShader::DepthAware?"da":"lcda") :
