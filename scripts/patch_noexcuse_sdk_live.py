@@ -166,6 +166,7 @@ b=once(b,'    auto vals=SdhParse(command);\n','''    auto vals=SdhParse(command)
 ''')
 # Mark the capability in the existing snapshot, without claiming readiness:
 b=once(b,'if(hasFfx2)snapshot+=",ffx2";','if(hasFfx2)snapshot+=",ffx2";\n            snapshot+=",noexcuse_sdk";')
+b=once(b, '            snapshot+="fg_output_active="+std::to_string(static_cast<int>(state.activeFgOutput))+"\\n";', '            snapshot+="fg_output_active="+std::to_string(static_cast<int>(state.activeFgOutput))+"\\n";\n            snapshot+="active_fsrfg_provider="+state.activeFsrFgProvider+"\\n";')
 for path,data in ((impl,p),(header,h),(bridge,b)):
     path.write_text(data,encoding="utf-8")
 print("SDH NoExcuse external SDK adapter applied; upstream SDK ABI untouched")
