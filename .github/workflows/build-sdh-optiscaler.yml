@@ -1,7 +1,7 @@
-name: SDH OptiScaler 20261222 Live API v2 ActiveCustom ANR
+name: SDH OptiScaler 20261222 DEV76 Exit Logger Guard
 on:
   push:
-    branches: [dev75-optiscaler-nightly-20261222-live-v2]
+    branches: [dev76-optiscaler-20261222-exit-logger-guard]
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,6 +37,10 @@ jobs:
         run: |
           python scripts/patch_noexcuse_sdk_live.py upstream
           if ($LASTEXITCODE -ne 0) { throw 'NoExcuse SDK adapter patch failed' }
+      - name: Guard late default logging
+        run: |
+          python scripts/patch_exit_logger_guard.py upstream
+          if ($LASTEXITCODE -ne 0) { throw 'Exit logger guard patch failed' }
       - name: Add MSBuild to PATH
         uses: microsoft/setup-msbuild@v2
       - name: Build Windows x64 Release DLL
@@ -58,16 +62,16 @@ jobs:
           OptiScaler source: b1efe62b1736bd00707a8c732ef145335a3da62a
           Nightly reference: nightly-20261222
           Target: Windows x64 (Steam Deck through Proton)
-          Includes ActiveCustom, ANR FG, FSR4 model commands and experimental NoExcuse SDK control readback.
+          Includes all DEV75 Live API functions plus a targeted late-default-logger guard.
           FP8 is disallowed by SDH Steam Deck live-control.
           BINARY NOT VALIDATED ON STEAM DECK. Do not replace working files without backup.
-          This artifact contains dxgi.dll ONLY. Retain current SDH companion ASI.
+          This artifact contains dxgi.dll ONLY. Retain current SDH companion ASI. No changes to FG or shader code.
           "@ | Set-Content out/BUILD-INFO.txt
           Get-FileHash out/dxgi.dll -Algorithm SHA256 | Out-String | Add-Content out/BUILD-INFO.txt
       - name: Upload unsigned test artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: SDH-OptiScaler10-Nightly20261222-ActiveCustom-ANR-LiveAPI-v2-${{ github.sha }}
+          name: SDH-OptiScaler10-Nightly20261222-DEV76-ExitGuard-${{ github.sha }}
           path: out/
           retention-days: 14
           if-no-files-found: error
