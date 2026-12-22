@@ -33,6 +33,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'SDH Live API port failed' }
           python scripts/verify_master_live.py upstream
           if ($LASTEXITCODE -ne 0) { throw 'Live API validation failed' }
+      - name: Add external provider SDK Live adapter
+        run: |
+          python scripts/patch_noexcuse_sdk_live.py upstream
+          if ($LASTEXITCODE -ne 0) { throw 'NoExcuse SDK adapter patch failed' }
       - name: Add MSBuild to PATH
         uses: microsoft/setup-msbuild@v2
       - name: Build Windows x64 Release DLL
@@ -54,7 +58,7 @@ jobs:
           OptiScaler source: b1efe62b1736bd00707a8c732ef145335a3da62a
           Nightly reference: nightly-20261222
           Target: Windows x64 (Steam Deck through Proton)
-          Includes ActiveCustom readback + ANR FG multiplier Live v2 + FSR4 model commands.
+          Includes ActiveCustom, ANR FG, FSR4 model commands and experimental NoExcuse SDK control readback.
           FP8 is disallowed by SDH Steam Deck live-control.
           BINARY NOT VALIDATED ON STEAM DECK. Do not replace working files without backup.
           This artifact contains dxgi.dll ONLY. Retain current SDH companion ASI.
